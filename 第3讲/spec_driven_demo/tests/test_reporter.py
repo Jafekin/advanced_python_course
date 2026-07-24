@@ -1,14 +1,7 @@
-'''
-Author        Jiahui Chen 1946847867@qq.com
-Date          2026-07-21 15:58:25
-LastEditTime  2026-07-21 17:43:32
-Description   
-
-'''
 import pandas as pd
 import pytest
 
-from sci_analyzer.reporter import generate_report
+from spec_driven_demo.sci_analyzer.reporter import generate_report
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
 # 第三讲：Spec-driven 协作建模与 Python 工程化
 
-## PPT 内容大纲（约 44 张 Slides）
+## PPT 内容大纲（约 45 张 Slides）
 
 ---
 
@@ -24,6 +24,8 @@
 | Part 3 | 综合实战与小结 | 全流程演示 |
 
 > AI 角色定位：**受控开发者**——Spec 定义约束 → AI 在边界内实现 → 人审查验收
+>
+> Part 2 末尾给出「Spec-driven 轻量最佳实践四条」速查：约束可验证 / 输入输出契约 / 写禁止项 / 贯穿全流程。
 
 ---
 
@@ -51,7 +53,7 @@
 
 ---
 
-## Part 1：Python 工程化基础（~18 张）
+## Part 1：Python 工程化基础
 
 ### Slide 5｜本讲贯穿案例：科研实验数据管理工具
 
@@ -621,11 +623,58 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-## Part 3：综合实战与小结（~7 张）
+### Slide 34｜Spec-driven 规约的意义
 
-### Slide 34｜实战演示：完整工程化改造
+用一个 reporter.py 案例说明——同样让 AI 写报告生成器，没规约 vs 有规约：
 
-**现场演示**（或录屏回放）：
+| 最佳实践 | 反例（无 spec） | 正例（有 spec） |
+|---|---|---|
+| 1. 约束可验证 | "报告要好看" → AI 自由发挥，无法验收 | "必须含 4 个一级标题" → 一条测试断言 |
+| 2. 输入输出契约 | 没写输入域 → AI 默默接受 list | "df 必须是 DataFrame" → TypeError 边界 |
+| 3. 写禁止项 | "要处理异常" → AI 用 `except: pass` | "不允许 bare except、不修改输入" |
+| 4. 贯穿全流程 | 只在写代码时用 spec | 需求→设计→编码→测试→验收每步都有产物 |
+
+**四条贯穿软件工程全过程**：
+
+```
+需求阶段 → 把"好看"翻译成可断言的契约（要点 1、2）
+设计阶段 → 先写禁止项再写应做项（要点 3）
+编码阶段 → AI 在边界内实现
+测试阶段 → 每条约束对应一条用例（要点 1）
+验收阶段 → pytest 当裁判 + 人工查禁止项（要点 3、4）
+```
+
+> spec 的价值不在"写了多少应做项"，而在"禁止项和边界是否可验证"。写一条约束，问自己"这条能不能被一个 pytest 断言检查到"——不能就改成能检查的措辞。
+
+---
+
+
+### Slide 35｜Spec 的第五层价值：跨 AI、跨 Session 同步信息
+**Spec 是纯文本，不绑死任何 AI 工具或对话**——这是它被忽视但极重要的一层价值：
+| 场景 | 没 spec 时 | 有 spec 时 |
+|---|---|---|
+| **换 AI 工具**（CodeBuddy → Claude → Cursor） | 每次重讲一遍项目规则，AI 各写各的 | 同一份 constitution.md，谁来了都照同一套规则 |
+| **跨 session 交接**（今天写到一半，明天继续） | 新 session 不知道昨天的约束，风格漂移 | `@speckit.md` 一引用，约束立即复活 |
+| **团队协作 / 老板接手** | 靠口头传达，信息必然丢失 | 规约进 git，人换而约束不换 |
+| **重构**（三个月后回来改 reporter） | 早忘了当初为什么这么写 | spec + 测试 = 当时的决策证据，重构有据可依 |
+| **换人**（学弟学妹接手课程项目） | 翻聊天记录、猜原意 | 读 spec 即知"不能做什么、做到什么算完成" |
+```
+聊天记录  → 绑定某个 AI 的某次对话，换工具就丢
+项目代码  → 只有结果，没有"为什么这么做"的决策
+spec 文档 → 把约束、环境、任务、验收从对话里抽出来，变成可版本化的资产
+```
+**关键操作**：spec 文档纳入 git，和代码一起版本管理。这样：
+- 任何时候开新 session，`@constitution.md @context.md @tasks.md` 一引用，AI 立刻"继承"全部约束；
+- 规约改了，git diff 能看出"约束从哪一版变了"，比翻聊天记录可靠得多。
+> Prompt 是对某次对话说的话，Spec 是写给项目的遗嘱——人走、AI 换、session 重开，项目该怎么约束还怎么约束。
+
+
+
+## Part 3：综合实战与小结
+
+### Slide 35｜实战演示：完整工程化改造
+
+**现场演示**：
 
 1. 拿出第1讲的分析脚本（~100行混合代码）
 2. 写 speckit.md（constitution + context + tasks）
@@ -638,7 +687,7 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-### Slide 35｜三讲 AI 角色演进总结
+### Slide 36｜三讲 AI 角色演进总结
 
 | 讲次 | AI 角色 | 核心操作 | 你的职责 |
 |------|---------|---------|---------|
@@ -650,7 +699,7 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-### Slide 36｜知识点速查表
+### Slide 37｜知识点速查表
 
 | 概念 | 代码 |
 |------|------|
@@ -668,7 +717,7 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-### Slide 37｜Vibe Coding 工具速查（本讲新增）
+### Slide 38｜Vibe Coding 工具速查（本讲新增）
 
 | 工具 | 本讲用法 |
 |------|---------|
@@ -680,7 +729,7 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-### Slide 38｜实验三：工程化改造实战
+### Slide 39｜实验三：工程化改造实战
 
 **任务**：将第1-2讲的实验代码改造为 Python 工程化项目
 
@@ -693,7 +742,7 @@ constitution → specify → plan → tasks → implement
 
 ---
 
-### Slide 39｜实验三 任务1：模块拆分
+### Slide 40｜实验三 任务1：模块拆分
 
 将实验1/2的代码拆分为：
 
@@ -713,7 +762,7 @@ sci_analyzer/
 
 ---
 
-### Slide 40｜实验三 任务2：类型注解+异常处理
+### Slide 41｜实验三 任务2：类型注解+异常处理
 
 为 loader.py 和 cleaner.py 添加：
 1. 所有函数的参数和返回值类型注解
@@ -723,7 +772,7 @@ sci_analyzer/
 
 ---
 
-### Slide 41｜实验三 任务3：测试用例
+### Slide 42｜实验三 任务3：测试用例
 
 ```bash
 pytest tests/ -v
@@ -737,7 +786,7 @@ pytest tests/ -v
 
 ---
 
-### Slide 42｜实验三 任务4：Spec-driven 新功能
+### Slide 43｜实验三 任务4：Spec-driven 新功能
 
 **新功能**：为 sci_analyzer 添加"自动报告生成"模块
 
@@ -749,7 +798,7 @@ pytest tests/ -v
 
 ---
 
-### Slide 43｜课后作业
+### Slide 44｜课后作业
 
 1. 完成实验三全部 4 个任务
 2. 确保 `pytest` 全绿、`ruff check .` 无报错
@@ -757,7 +806,7 @@ pytest tests/ -v
 
 ---
 
-### Slide 44｜下讲预告
+### Slide 45｜下讲预告
 
 **第 4 讲：NLP 基础与 Prompt 工程**
 
